@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hikayat Studio — Custom Map Animation &amp; Documentary Motion Graphics</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #121826;
+      --surface-2: #192234;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #f59e0b;
+      --accent-2: #38bdf8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at top center, #141e33 0%, var(--bg) 52%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    .container { max-width: 1240px; margin: 0 auto; padding: 0 24px; }
+    header {
+      padding: 64px 0 40px;
+      border-bottom: 1px solid var(--border);
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 20px;
+    }
+    h1 {
+      font-size: clamp(2rem, 4.5vw, 3.35rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.12;
+      max-width: 860px;
+      margin-bottom: 18px;
+    }
+    h1 span { color: var(--accent); }
+    .lead {
+      font-size: 1.12rem;
+      color: var(--muted);
+      max-width: 720px;
+      margin-bottom: 28px;
+    }
+    .hero-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .stat-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      color: #cbd5e1;
+    }
+    .stat-pill strong { color: #fff; }
+    .reel-section {
+      padding: 44px 0 20px;
+    }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    .section-head h2 {
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .section-head p { color: var(--muted); font-size: 0.95rem; }
+    .reel-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+    .reel-box video {
+      width: 100%;
+      display: block;
+      aspect-ratio: 16 / 9;
+      background: #000;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(520px, 1fr));
+      gap: 28px;
+      padding: 20px 0 56px;
+    }
+    @media (max-width: 600px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+    .media-wrap {
+      position: relative;
+      background: #05070c;
+      aspect-ratio: 16 / 9;
+    }
+    .media-wrap video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .style-tag {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: rgba(11, 15, 23, 0.82);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #f8fafc;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 5px 10px;
+      border-radius: 6px;
+    }
+    .card-body { padding: 20px 22px 22px; flex: 1; display: flex; flex-direction: column; gap: 12px; }
+    .card-body h3 { font-size: 1.18rem; font-weight: 700; }
+    .card-body p { color: var(--muted); font-size: 0.92rem; }
+    .palette {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      display: inline-block;
+    }
+    .stills-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 6px;
+    }
+    .stills-row a {
+      display: block;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      position: relative;
+    }
+    .stills-row img {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.25s ease;
+    }
+    .stills-row a:hover img { transform: scale(1.04); }
+    .stills-row span {
+      position: absolute;
+      bottom: 6px;
+      right: 6px;
+      background: rgba(0,0,0,0.72);
+      color: #e2e8f0;
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .cta {
+      background: linear-gradient(135deg, rgba(245,158,11,0.12), rgba(56,189,248,0.08));
+      border: 1px solid rgba(245,158,11,0.28);
+      border-radius: 18px;
+      padding: 36px 32px;
+      margin-bottom: 64px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 24px;
+    }
+    .cta h2 { font-size: 1.5rem; margin-bottom: 6px; }
+    .cta p { color: var(--muted); max-width: 600px; font-size: 0.98rem; }
+    .cta-btn {
+      display: inline-block;
+      background: var(--accent);
+      color: #0b0f17;
+      font-weight: 700;
+      text-decoration: none;
+      padding: 14px 26px;
+      border-radius: 10px;
+      font-size: 0.98rem;
+      transition: opacity 0.2s;
+    }
+    .cta-btn:hover { opacity: 0.9; }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      padding: 24px 0 42px;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge">Hikayat Studio · Documentary Motion Graphics</div>
+      <h1>Custom Map Animation &amp; Visual Storytelling — <span>Built to Match Your Channel's Style</span></h1>
+      <p class="lead">
+        No cookie-cutter templates. Every sequence below is rendered directly from our custom GPU cartography &amp; editorial motion engine in 16:9 1080p — adaptable to satellite geopolitics, bathymetric naval strategy, historical border redraws (1493–2026), or data-driven documentaries.
+      </p>
+      <div class="hero-stats">
+        <div class="stat-pill"><strong>10+ Historical Eras</strong> (1493 to Modern)</div>
+        <div class="stat-pill"><strong>Native English (LTR) &amp; Arabic (RTL)</strong> Cartography &amp; Typography</div>
+        <div class="stat-pill"><strong>48–72h Turnaround</strong> · Native 16:9 1080p / 4K</div>
+      </div>
+    </header>
+
+    <section class="reel-section">
+      <div class="section-head">
+        <div>
+          <h2>27-Second Multi-Style Showreel</h2>
+          <p>Seven visual worlds, multiple color palettes, and both Latin (LTR) &amp; Arabic (RTL) cartography in one continuous pass.</p>
+        </div>
+      </div>
+      <div class="reel-box">
+        <video controls autoplay muted loop playsinline poster="stills/01_globe_to_terrain_geopolitics_frame2.png">
+          <source src="hikayat_studio_reel.mp4" type="video/mp4" />
+        </video>
+      </div>
+    </section>
+
+    <section style="padding-top: 36px;">
+      <div class="section-head">
+        <div>
+          <h2>Individual Style Breakdowns &amp; Raw 1080p Frame Stills</h2>
+          <p>Click any still frame below to inspect full 1920&times;1080 native render detail.</p>
+        </div>
+      </div>
+
+      <div class="grid">
+        <!-- 01 -->
+        <article class="card">
+          <div class="media-wrap">
+            <span class="style-tag">01 · Modern Geopolitics</span>
+            <video controls autoplay muted loop playsinline poster="stills/01_globe_to_terrain_geopolitics_frame2.png">
+              <source src="clips/01_globe_to_terrain_geopolitics.mp4" type="video/mp4" />
+            </video>
+          </div>
+          <div class="card-body">
+            <h3>3D Globe → Satellite Terrain Swoop</h3>
+            <p>Seamless orbital globe-to-flat camera transition with 3D pitch/bearing flight, high-res topography, pulsing city beacons, strategic shipping corridors, and moving 3D naval/air units.</p>
+            <div class="palette">
+              Palette:
+              <span class="swatch" style="background:#0f172a"></span>
+              <span class="swatch" style="background:#e11d48"></span>
+              <span class="swatch" style="background:#f59e0b"></span>
+              <span class="swatch" style="background:#06b6d4"></span>
+              <span>Satellite Dark · Crimson / Amber / Cyan</span>
+            </div>
+            <div class="stills-row">
+              <a href="stills/01_globe_to_terrain_geopolitics_frame1.png" target="_blank">
+                <img src="stills/01_globe_to_terrain_geopolitics_frame1.png" alt="3D Globe frame" />
+                <span>Frame @ 0.1s (1080p)</span>
+              </a>
+              <a href="stills/01_globe_to_terrain_geopolitics_frame2.png" target="_blank">
+                <img src="stills/01_globe_to_terrain_geopolitics_frame2.png" alt="Satellite Bosporus frame" />
+                <span>Frame @ 7.6s (1080p)</span>
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- 02 -->
+        <article class="card">
+          <div class="media-wrap">
+            <span class="style-tag">02 · Naval &amp; Defense Analysis</span>
+            <video controls autoplay muted loop playsinline poster="stills/02_ocean_relief_naval_chokepoint_frame2.png">
+              <source src="clips/02_ocean_relief_naval_chokepoint.mp4" type="video/mp4" />
+            </video>
+          </div>
+          <div class="card-body">
+            <h3>Deep Bathymetric Ocean Relief — Strait of Hormuz</h3>
+            <p>Tactical bathymetric ocean floor rendering paired with crosshatch denial zones, orbital camera tilt, maritime oil-transit corridors, and escorted naval/tanker formations with wakes.</p>
+            <div class="palette">
+              Palette:
+              <span class="swatch" style="background:#1e3a8a"></span>
+              <span class="swatch" style="background:#dc2626"></span>
+              <span class="swatch" style="background:#0284c7"></span>
+              <span class="swatch" style="background:#f59e0b"></span>
+              <span>Bathymetric Navy · Crosshatch Crimson / Gold</span>
+            </div>
+            <div class="stills-row">
+              <a href="stills/02_ocean_relief_naval_chokepoint_frame1.png" target="_blank">
+                <img src="stills/02_ocean_relief_naval_chokepoint_frame1.png" alt="Hormuz wide frame" />
+                <span>Frame @ 2.6s (1080p)</span>
+              </a>
+              <a href="stills/02_ocean_relief_naval_chokepoint_frame2.png" target="_blank">
+                <img src="stills/02_ocean_relief_naval_chokepoint_frame2.png" alt="Hormuz closeup frame" />
+                <span>Frame @ 6.8s (1080p)</span>
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- 03 -->
+        <article class="card">
+          <div class="media-wrap">
+            <span class="style-tag">03 · Empire Collapse &amp; Border Redraw</span>
+            <video controls autoplay muted loop playsinline poster="stills/03_era_morph_shatter_empire_frame1.png">
+              <source src="clips/03_era_morph_shatter_empire.mp4" type="video/mp4" />
+            </video>
+          </div>
+          <div class="card-body">
+            <h3>1914 → 1936 Border Morph + Country Lift &amp; Voronoi Shatter</h3>
+            <p>Austria-Hungary lifts off a 1914 archival atlas with cardstock drop shadow and shatters into 42 shards mid-shot as the map crossfades into satellite terrain with post-WWI successor borders.</p>
+            <div class="palette">
+              Palette:
+              <span class="swatch" style="background:#dfd3bc"></span>
+              <span class="swatch" style="background:#991b1b"></span>
+              <span class="swatch" style="background:#d97706"></span>
+              <span class="swatch" style="background:#0f766e"></span>
+              <span>Parchment → Terrain · Imperial Oxblood / Ochre</span>
+            </div>
+            <div class="stills-row">
+              <a href="stills/03_era_morph_shatter_empire_frame1.png" target="_blank">
+                <img src="stills/03_era_morph_shatter_empire_frame1.png" alt="Austria-Hungary Voronoi Shatter" />
+                <span>Frame @ 4.65s (1080p)</span>
+              </a>
+              <a href="stills/03_era_morph_shatter_empire_frame2.png" target="_blank">
+                <img src="stills/03_era_morph_shatter_empire_frame2.png" alt="1936 Successor Borders" />
+                <span>Frame @ 7.8s (1080p)</span>
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- 04 -->
+        <article class="card">
+          <div class="media-wrap">
+            <span class="style-tag">04 · Early Modern Historical Atlas</span>
+            <video controls autoplay muted loop playsinline poster="stills/06_age_of_sail_1600_atlas_frame2.png">
+              <source src="clips/06_age_of_sail_1600_atlas.mp4" type="video/mp4" />
+            </video>
+          </div>
+          <div class="card-body">
+            <h3>1516 Renaissance Mediterranean &amp; Silk Road</h3>
+            <p>High-detail 16th-century borders (Ottoman Empire, Mamluk Sultanate, Republic of Venice) with watercolor washes, animated overland camel caravans, wooden sailing frigates, and trade routes.</p>
+            <div class="palette">
+              Palette:
+              <span class="swatch" style="background:#e6d9bf"></span>
+              <span class="swatch" style="background:#15803d"></span>
+              <span class="swatch" style="background:#b45309"></span>
+              <span class="swatch" style="background:#b91c1c"></span>
+              <span>Vintage Atlas · Emerald / Amber / Venetian Red</span>
+            </div>
+            <div class="stills-row">
+              <a href="stills/06_age_of_sail_1600_atlas_frame1.png" target="_blank">
+                <img src="stills/06_age_of_sail_1600_atlas_frame1.png" alt="1516 Levant Caravan frame" />
+                <span>Frame @ 3.0s (1080p)</span>
+              </a>
+              <a href="stills/06_age_of_sail_1600_atlas_frame2.png" target="_blank">
+                <img src="stills/06_age_of_sail_1600_atlas_frame2.png" alt="1516 Mediterranean Frigates" />
+                <span>Frame @ 7.5s (1080p)</span>
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- 05 -->
+        <article class="card">
+          <div class="media-wrap">
+            <span class="style-tag">05 · Dark-Mode Investigative Data</span>
+            <video controls autoplay muted loop playsinline poster="stills/04_editorial_sankey_dark_slate_frame2.png">
+              <source src="clips/04_editorial_sankey_dark_slate.mp4" type="video/mp4" />
+            </video>
+          </div>
+          <div class="card-body">
+            <h3>Animated Sankey Flow &amp; Trade Blockade Severing</h3>
+            <p>Modern dark-slate economic documentary graphics: animated revenue-to-spending ribbons morph smoothly from peacetime to total war, complete with hand-drawn red X-slash blockade severing.</p>
+            <div class="palette">
+              Palette:
+              <span class="swatch" style="background:#111827"></span>
+              <span class="swatch" style="background:#f59e0b"></span>
+              <span class="swatch" style="background:#14b8a6"></span>
+              <span class="swatch" style="background:#ef4444"></span>
+              <span>Midnight Slate · Amber / Teal / Alert Red</span>
+            </div>
+            <div class="stills-row">
+              <a href="stills/04_editorial_sankey_dark_slate_frame1.png" target="_blank">
+                <img src="stills/04_editorial_sankey_dark_slate_frame1.png" alt="Peacetime Sankey" />
+                <span>Frame @ 2.8s (1080p)</span>
+              </a>
+              <a href="stills/04_editorial_sankey_dark_slate_frame2.png" target="_blank">
+                <img src="stills/04_editorial_sankey_dark_slate_frame2.png" alt="Wartime Blockade Severed" />
+                <span>Frame @ 7.6s (1080p)</span>
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- 06 -->
+        <article class="card">
+          <div class="media-wrap">
+            <span class="style-tag">06 · Print-Editorial Infographics</span>
+            <video controls autoplay muted loop playsinline poster="stills/05_editorial_parliament_ivory_frame2.png">
+              <source src="clips/05_editorial_parliament_ivory.mp4" type="video/mp4" />
+            </video>
+          </div>
+          <div class="card-body">
+            <h3>Parliamentary Hemicycle Seat-Shift — 1928 → 1932</h3>
+            <p>Financial Times / Economist print-editorial motion: 600+ individual cardstock seat tokens re-cluster in real time across elections, highlighting coalition arcs and live seat deltas.</p>
+            <div class="palette">
+              Palette:
+              <span class="swatch" style="background:#eae2cf"></span>
+              <span class="swatch" style="background:#991b1b"></span>
+              <span class="swatch" style="background:#ca8a04"></span>
+              <span class="swatch" style="background:#1e3a5f"></span>
+              <span>Archival Ivory · Ink Charcoal / Crimson / Gold</span>
+            </div>
+            <div class="stills-row">
+              <a href="stills/05_editorial_parliament_ivory_frame1.png" target="_blank">
+                <img src="stills/05_editorial_parliament_ivory_frame1.png" alt="1928 Reichstag" />
+                <span>Frame @ 2.2s (1080p)</span>
+              </a>
+              <a href="stills/05_editorial_parliament_ivory_frame2.png" target="_blank">
+                <img src="stills/05_editorial_parliament_ivory_frame2.png" alt="1932 Deadlock" />
+                <span>Frame @ 6.8s (1080p)</span>
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- 07 -->
+        <article class="card">
+          <div class="media-wrap">
+            <span class="style-tag">07 · Arabic RTL Cartography</span>
+            <video controls autoplay muted loop playsinline poster="stills/07_arabic_rtl_red_sea_map_frame2.png">
+              <source src="clips/07_arabic_rtl_red_sea_map.mp4" type="video/mp4" />
+            </video>
+          </div>
+          <div class="card-body">
+            <h3>Native Arabic RTL Map — Bab el-Mandeb &amp; Red Sea</h3>
+            <p>Full native Arabic right-to-left typography &amp; shaping across a smooth ocean-relief to satellite terrain crossfade, with maritime trade routes, blockade arcs, and animated naval convoys.</p>
+            <div class="palette">
+              Palette:
+              <span class="swatch" style="background:#0f172a"></span>
+              <span class="swatch" style="background:#ca8a04"></span>
+              <span class="swatch" style="background:#15803d"></span>
+              <span class="swatch" style="background:#dc2626"></span>
+              <span>Ocean → Satellite · Arabic RTL · Gold / Emerald / Crimson</span>
+            </div>
+            <div class="stills-row">
+              <a href="stills/07_arabic_rtl_red_sea_map_frame1.png" target="_blank">
+                <img src="stills/07_arabic_rtl_red_sea_map_frame1.png" alt="Red Sea Arabic Ocean Relief" />
+                <span>Frame @ 2.6s (1080p)</span>
+              </a>
+              <a href="stills/07_arabic_rtl_red_sea_map_frame2.png" target="_blank">
+                <img src="stills/07_arabic_rtl_red_sea_map_frame2.png" alt="Bab el-Mandeb Arabic Satellite" />
+                <span>Frame @ 7.6s (1080p)</span>
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- 08 -->
+        <article class="card">
+          <div class="media-wrap">
+            <span class="style-tag">08 · Arabic RTL Documentary Data</span>
+            <video controls autoplay muted loop playsinline poster="stills/08_arabic_rtl_editorial_sankey_frame2.png">
+              <source src="clips/08_arabic_rtl_editorial_sankey.mp4" type="video/mp4" />
+            </video>
+          </div>
+          <div class="card-body">
+            <h3>Native Arabic RTL Editorial Flow — Imperial Treasury</h3>
+            <p>True Right-to-Left information flow built natively for Arabic documentary channels: animated watercolor Sankey ribbons, calligraphic typography, and live wartime budget severing.</p>
+            <div class="palette">
+              Palette:
+              <span class="swatch" style="background:#dfd5be"></span>
+              <span class="swatch" style="background:#c28b2c"></span>
+              <span class="swatch" style="background:#3d7468"></span>
+              <span class="swatch" style="background:#8f1d24"></span>
+              <span>Archival Parchment · Native RTL · Ochre / Jade / Crimson</span>
+            </div>
+            <div class="stills-row">
+              <a href="stills/08_arabic_rtl_editorial_sankey_frame1.png" target="_blank">
+                <img src="stills/08_arabic_rtl_editorial_sankey_frame1.png" alt="Arabic Sankey Peacetime" />
+                <span>Frame @ 2.8s (1080p)</span>
+              </a>
+              <a href="stills/08_arabic_rtl_editorial_sankey_frame2.png" target="_blank">
+                <img src="stills/08_arabic_rtl_editorial_sankey_frame2.png" alt="Arabic Sankey Wartime" />
+                <span>Frame @ 7.8s (1080p)</span>
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- 09 -->
+        <article class="card">
+          <div class="media-wrap">
+            <span class="style-tag">09 · Minimalist Channel-Matched Style (2D)</span>
+            <video controls autoplay muted loop playsinline poster="stills/09_ali_faithful_cape_horn_2d_frame1.png">
+              <source src="clips/09_ali_faithful_cape_horn_2d.mp4" type="video/mp4" />
+            </video>
+          </div>
+          <div class="card-body">
+            <h3>Restrained Documentary Match — Cape Horn Detour (2D Flat-Top Carrier)</h3>
+            <p>Built to prove strict restraint: borderless natural Earth terrain, clean rust-red USA highlight, crisp Arabic sans-serif labels, yellow Panama Canal callout, and a bespoke 2D top-down flat-deck carrier gliding along the white dashed route.</p>
+            <div class="palette">
+              Palette:
+              <span class="swatch" style="background:#0d2c3a"></span>
+              <span class="swatch" style="background:#8e2f21"></span>
+              <span class="swatch" style="background:#facc15"></span>
+              <span class="swatch" style="background:#f8fafc"></span>
+              <span>Minimalist Satellite · Rust Red / White / Signal Yellow</span>
+            </div>
+            <div class="stills-row">
+              <a href="stills/09_ali_faithful_cape_horn_2d_frame1.png" target="_blank">
+                <img src="stills/09_ali_faithful_cape_horn_2d_frame1.png" alt="Cape Horn Minimalist 2D" />
+                <span>Frame @ 4.8s (1080p)</span>
+              </a>
+              <a href="stills/09_ali_faithful_cape_horn_2d_frame2.png" target="_blank">
+                <img src="stills/09_ali_faithful_cape_horn_2d_frame2.png" alt="California Arrival 2D" />
+                <span>Frame @ 8.6s (1080p)</span>
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- 10 -->
+        <article class="card">
+          <div class="media-wrap">
+            <span class="style-tag">10 · Elevated 3D Variation (Globe + 3D Carrier)</span>
+            <video controls autoplay muted loop playsinline poster="stills/10_ali_elevated_cape_horn_3d_frame1.png">
+              <source src="clips/10_ali_elevated_cape_horn_3d.mp4" type="video/mp4" />
+            </video>
+          </div>
+          <div class="card-body">
+            <h3>Same Scene, Elevated — 3D Globe &amp; Custom 3D Flat-Deck Carrier</h3>
+            <p>Shows how the exact same restrained documentary aesthetic scales up on dramatic moments: opens on the full 3D globe, pitches into 3D tracking around Cape Horn with a custom procedural 3D early aircraft carrier and live wake.</p>
+            <div class="palette">
+              Palette:
+              <span class="swatch" style="background:#091a24"></span>
+              <span class="swatch" style="background:#9a3422"></span>
+              <span class="swatch" style="background:#b59a72"></span>
+              <span class="swatch" style="background:#fde047"></span>
+              <span>3D Globe → Pitched Terrain · Custom 3D Naval Prop</span>
+            </div>
+            <div class="stills-row">
+              <a href="stills/10_ali_elevated_cape_horn_3d_frame1.png" target="_blank">
+                <img src="stills/10_ali_elevated_cape_horn_3d_frame1.png" alt="3D Carrier Rounding Cape Horn" />
+                <span>Frame @ 4.6s (1080p)</span>
+              </a>
+              <a href="stills/10_ali_elevated_cape_horn_3d_frame2.png" target="_blank">
+                <img src="stills/10_ali_elevated_cape_horn_3d_frame2.png" alt="3D Americas Overview" />
+                <span>Frame @ 8.4s (1080p)</span>
+              </a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="cta">
+      <div>
+        <h2>Want a Custom Map or Motion Segment for Your Next Video?</h2>
+        <p>Send a 10-second excerpt of your upcoming script and your channel's color palette — we'll render a free custom proof-of-concept clip within 48 hours so you can see it in your own style first.</p>
+      </div>
+      <a class="cta-btn" href="mailto:hamzabejaoui500@gmail.com?subject=Custom%20Map%20Animation%20Inquiry%20%E2%80%94%20Hikayat%20Studio">Request a Free 10s Test Clip</a>
+    </section>
+
+    <footer>
+      &copy; 2026 Hikayat Studio · Custom Cartography, Historical Border Animation &amp; Documentary Motion Graphics
+    </footer>
+  </div>
+</body>
+</html>
